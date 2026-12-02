@@ -70,10 +70,8 @@ module PennMARC
           term_hash = build_subject_hash(field, override)
           next if term_hash.blank? || term_hash[:count]&.zero?
 
-          heading = format_term type: :facet, term: term_hash
-          main_term = trim_trailing(:period, term_hash[:subfield_a]) if term_hash[:lcsh] && term_hash[:subfield_a]
-
-          [heading, main_term].compact_blank
+          [format_term(type: :facet, term: term_hash),
+           main_term_for(field: field, term: term_hash, override: override)].compact_blank
         }.flatten.uniq
       end
 
@@ -90,7 +88,7 @@ module PennMARC
           next if term_hash.blank? || term_hash[:count]&.zero?
 
           [format_term(type: :display, term: term_hash),
-           main_term_for(field: field, term: term_hash, override: override)].compact_blank
+           main_term_for(field: field, term: term_hash, override: override, append_period: true)].compact_blank
         }.flatten.uniq
       end
 
@@ -195,11 +193,13 @@ module PennMARC
       # @param field [MARC::DataField]
       # @param term [Hash]
       # @param override [Boolean]
+      # @param append_period [Boolean] for display case usage
       # @return [String, nil]
-      def main_term_for(field:, term:, override:)
+      def main_term_for(field:, term:, override:, append_period: false)
         return unless term[:lcsh] && term[:subfield_a]
 
-        subfield_a_term = "#{trim_trailing(:period, term[:subfield_a])}."
+        subfield_a_term = trim_trailing(:period, term[:subfield_a])
+        subfield_a_term = "#{trim_trailing(:period, term[:subfield_a])}." if append_period
         return HeadingControl.term_override(subfield_a_term) if override && HeadingControl.overrideable_field?(field)
 
         subfield_a_term
