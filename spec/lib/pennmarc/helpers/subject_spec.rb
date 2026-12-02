@@ -200,6 +200,18 @@ describe 'PennMARC::Subject' do
       end
     end
 
+    context 'with a record with a decomposed heading subject to overriding' do
+      let(:replace_term) { PennMARC::Mappers.heading_overrides.keys[2] }
+      let(:fields) do
+        [marc_field(tag: '650', indicator2: '0', subfields: { a: replace_term, v: 'Juvenile Literature' })]
+      end
+
+      it 'performs replacement on all eligible headings' do
+        replaced_term = PennMARC::HeadingControl.term_override(replace_term)
+        expect(values).to contain_exactly "#{replaced_term}--Juvenile Literature", replaced_term
+      end
+    end
+
     context 'with a record with fields not subject to overriding' do
       let(:replace_term) { PennMARC::Mappers.heading_overrides.keys[2] }
       let(:fields) do
