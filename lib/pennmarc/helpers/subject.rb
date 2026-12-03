@@ -28,16 +28,18 @@ module PennMARC
     class << self
       # All Subjects for searching. This includes most subfield content from any field contained in {SEARCH_TAGS} or
       # 69X, including any linked 880 fields. Fields must have an indicator2 value in {VALID_SOURCE_INDICATORS}.
+      # When override is true, values from fields eligible for heading control (see
+      # {HeadingControl.overrideable_field?}) are passed through {HeadingControl.term_override}.
       # @todo this includes subfields that may not be desired like 1 (uri) and 2 (source code) but this might be OK for
       #       a search (non-display) field?
-      # @param relator_map [Hash]
       # @param record [MARC::Record]
+      # @param relator_map [Hash]
+      # @param override [Boolean] whether to remove undesirable terms in eligible fields or not
       # @return [Array<String>] array of all subject values for search
-      def search(record, relator_map: Mappers.relator)
+      def search(record, relator_map: Mappers.relator, override: true)
         subject_fields(record, type: :search).filter_map { |field|
           subj_parts = field.filter_map do |subfield|
             # TODO: use term hash here? pro/chr would be rejected...
-            # TODO: should we care about punctuation in a search field? relator mapping?
             case subfield.code
             when '5', '6', '8', '7' then next
             when 'a'
@@ -54,8 +56,11 @@ module PennMARC
           end
           next if subj_parts.empty?
 
-          join_and_squish subj_parts
-        }.uniq
+          value = join_and_squish(subj_parts)
+          next value unless override && HeadingControl.overrideable_field?(field)
+
+          [value, HeadingControl.term_override(value)].compact_blank
+        }.flatten.uniq
       end
 
       # All Subjects for faceting

@@ -27,6 +27,26 @@ describe 'PennMARC::Subject' do
       end
     end
 
+    context 'with fields that need overriding' do
+      let(:replace_term) { PennMARC::Mappers.heading_overrides.keys[2] }
+      let(:fields) { [marc_field(tag: '650', indicator2: '0', subfields: { a: replace_term })] }
+
+      it 'performs overrides while retaining original values' do
+        expect(values).to contain_exactly replace_term, PennMARC::HeadingControl.term_override(replace_term)
+      end
+    end
+
+    context 'with fields that are not subject to overriding' do
+      let(:replace_term) { PennMARC::Mappers.heading_overrides.keys[2] }
+      let(:fields) do
+        [marc_field(tag: '600', indicator2: '0', subfields: { a: replace_term })]
+      end
+
+      it 'does not perform overriding' do
+        expect(values).to contain_exactly replace_term
+      end
+    end
+
     context 'with PRO/CHR values in sf a' do
       let(:fields) do
         [marc_field(tag: '650', indicator2: '4', subfields: { a: 'PRO Subject' }),
