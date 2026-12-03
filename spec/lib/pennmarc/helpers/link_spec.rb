@@ -27,11 +27,11 @@ describe 'PennMARC::Link' do
                                       indicator1: '4', indicator2: '')]
     end
 
-    it 'returns web link text and url' do
-      expect(helper.web_links(record)).to contain_exactly({ text: 'Materials specified Public note',
-                                                            url: 'https://www.test-uri.com/',
-                                                            hostname: nil,
-                                                            coverage: 'Materials specified' })
+    it 'returns robust hash with field data' do
+      expect(helper.web_links(record)).to contain_exactly(coverage: 'Materials specified',
+                                                          note: 'Public note',
+                                                          text: 'Link text',
+                                                          url: 'https://www.test-uri.com/')
     end
   end
 end

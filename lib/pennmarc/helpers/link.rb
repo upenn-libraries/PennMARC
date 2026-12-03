@@ -28,11 +28,13 @@ module PennMARC
       def web_links(record)
         link_fields(record, WEB_RELATIONSHIPS).map do |field|
           {
-            text: link_text(field),
+            id: subfield_values(field, 'g').first,
             url: link_url(field),
+            text: subfield_values(field, 'y').first,
+            note: join_and_squish(subfield_values(field, 'z')),
             hostname: subfield_values(field, 'a').first,
-            coverage: subfield_values(field, '3').first
-          }
+            coverage: join_and_squish(subfield_values(field, '3'))
+          }.compact_blank
         end
       end
 
