@@ -13,8 +13,8 @@ describe 'PennMARC::Link' do
     end
 
     it 'returns full text link text and url' do
-      expect(helper.full_text_links(record)).to contain_exactly({ link_text: 'Materials specified Public note',
-                                                                  link_url: 'https://www.test-uri.com/' })
+      expect(helper.full_text_links(record)).to contain_exactly({ text: 'Materials specified Public note',
+                                                                  url: 'https://www.test-uri.com/' })
     end
   end
 
@@ -28,8 +28,10 @@ describe 'PennMARC::Link' do
     end
 
     it 'returns web link text and url' do
-      expect(helper.web_links(record)).to contain_exactly({ link_text: 'Materials specified Public note',
-                                                            link_url: 'https://www.test-uri.com/' })
+      expect(helper.web_links(record)).to contain_exactly({ text: 'Materials specified Public note',
+                                                            url: 'https://www.test-uri.com/',
+                                                            hostname: nil,
+                                                            coverage: 'Materials specified' })
     end
   end
 end
