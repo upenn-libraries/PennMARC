@@ -165,7 +165,7 @@ module PennMARC
                           when :local then :subject_local_field?
                           when :all then :subject_general_display_field?
                           else
-                            raise ArgumentError("Unsupported type specified: #{type}")
+                            raise ArgumentError, "Unsupported type specified: #{type}"
                           end
         record.fields.find_all do |field|
           options.any? ? send(selector_method, field, options) : send(selector_method, field)
