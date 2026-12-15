@@ -80,6 +80,8 @@ gem_publication:
   before_script:
     - !reference [.install_ansible, before_script]
     - !reference [.install_hashicorp_vault, before_script]
+    # community.hashi_vault (used by library.ci.vault_jwt_login) needs hvac, which apt's ansible does not bring
+    - apt-get -y install python3-pip && python3 -m pip install --break-system-packages hvac
     - !reference [.vault_jwt_auth, before_script]
   script:
     - export GEM_HOST_API_KEY="$(vault kv get -field=rubygems_api_key ${VAULT_KV_ENDPOINT}${ENVIRONMENT})"
